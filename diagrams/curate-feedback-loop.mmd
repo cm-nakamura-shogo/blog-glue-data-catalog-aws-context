@@ -1,0 +1,45 @@
+flowchart LR
+  subgraph origin["変更セットの出どころ"]
+    direction TB
+    ing["取り込みと抽出<br>（Glue、文書）"]
+    er["名寄せ<br>（entity resolution）"]
+    gr["grounding<br>（オントロジーとテーブルの対応づけ）"]
+    direct["直接の変更<br>（CreateChangeSet）"]
+  end
+
+  subgraph curate["Curate（変更セットを公開するか決める）"]
+    direction LR
+    cs["変更セット<br>（ListChangeSets、GetChangeSet）"]
+    pol{"キュレーション<br>ポリシー"}
+    held["承認待ち<br>（ListCurationProposals）"]
+    review{"人や<br>エージェントが判断"}
+    rejected["却下<br>（RejectCurationProposal、<br>既定では14日で自動却下）"]
+    cs --> pol
+    pol -- "待つ<br>（既定：トレースの分析、grounding）" --> held
+    held --> review
+    review -- "却下" --> rejected
+  end
+
+  pub["公開<br>（コンテキストグラフに反映）"]
+
+  subgraph loop["フィードバックループ（プレビュー）"]
+    direction RL
+    agent["エージェントが使う<br>（Search、Traverse、Query）"]
+    trace["トレース<br>（質問、呼んだツール、<br>取得したコンテキスト）"]
+    ta["トレースの分析"]
+    eval{"評価"}
+    drop["提案しない"]
+    agent -- "PutTrace で送る<br>（検索のエージェントは自動で記録）" --> trace
+    trace --> ta
+    ta --> eval
+    eval -- "評価に落ちた" --> drop
+  end
+
+  ing --> cs
+  er --> cs
+  gr --> cs
+  direct --> cs
+  pol -- "待たない<br>（既定：取り込み、抽出、直接の変更）" --> pub
+  review -- "承認（AcceptCurationProposal）<br>修正して承認（UpdateChangeSet）" --> pub
+  pub --> agent
+  eval == "VERIFIED、UNVERIFIED<br>を変更セットとして提案" ==> cs

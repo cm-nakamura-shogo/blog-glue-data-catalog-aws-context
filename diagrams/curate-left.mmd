@@ -1,0 +1,33 @@
+flowchart LR
+  subgraph origin["変更セットの出どころ"]
+    direction TB
+    ing["取り込みと抽出<br>（Glue、文書）"]
+    er["名寄せ<br>（entity resolution）"]
+    gr["grounding"]
+    direct["直接の変更<br>（CreateChangeSet）"]
+  end
+  fromloop(["フィードバックループから<br>トレースの分析の提案"])
+
+  subgraph curate["Curate（変更セットを公開するか決める）"]
+    cs["変更セット<br>（ListChangeSets、GetChangeSet）"]
+    pol{"キュレーション<br>ポリシー"}
+    held["承認待ち<br>（ListCurationProposals）"]
+    review{"人や<br>エージェントが判断"}
+    rejected["却下<br>（RejectCurationProposal、<br>既定では14日で自動却下）"]
+  end
+
+  pub["公開<br>（コンテキストグラフに反映）"]
+  toloop(["フィードバックループへ<br>エージェントが使う"])
+
+  ing --> cs
+  er --> cs
+  gr --> cs
+  direct --> cs
+  fromloop ==> cs
+  cs --> pol
+  pol -- "待たない<br>（既定：取り込み、抽出、直接の変更）" --> pub
+  pol -- "待つ<br>（既定：トレースの分析、grounding）" --> held
+  held --> review
+  review -- "承認（AcceptCurationProposal）<br>修正して承認（UpdateChangeSet）" --> pub
+  review -- "却下" --> rejected
+  pub --> toloop

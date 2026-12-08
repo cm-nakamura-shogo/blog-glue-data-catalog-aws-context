@@ -1,0 +1,19 @@
+flowchart LR
+  frompub(["Curateから<br>公開された知識"])
+
+  subgraph loop["フィードバックループ（プレビュー）"]
+    agent["エージェントが使う<br>（Search、Traverse、Query）"]
+    trace["トレース<br>（質問、呼んだツール、<br>取得したコンテキスト）"]
+    ta["トレースの分析"]
+    eval{"評価"}
+    drop["提案しない"]
+  end
+
+  tocurate(["Curateへ<br>変更セットとして渡す"])
+
+  frompub --> agent
+  agent -- "PutTrace で送る<br>（検索のエージェントは自動で記録）" --> trace
+  trace --> ta
+  ta --> eval
+  eval == "VERIFIED、UNVERIFIED" ==> tocurate
+  eval -- "評価に落ちた" --> drop

@@ -1,0 +1,31 @@
+{
+  "table": [
+    {
+      "name": "売上（Net Sales）",
+      "short": "税抜きの売上。status = 'completed' かつ is_test = false の注文の (amount - tax_amount) の合計。月や日の区切りは JST。",
+      "long": "shop.orders から次の決まりで数える。(1) amount は税込みなので、税抜きの amount - tax_amount を足す。(2) status が completed の注文だけを数え、cancelled と refunded は入れない。(3) is_test が true の注文は社内のテスト注文なので外す。(4) ordered_at は UTC で保存されているので、月や日の区切りは 9 時間足した JST で数える。通貨は JPY。オーナーは経理部。"
+    }
+  ],
+  "columns": {
+    "ordered_at": {
+      "name": "注文日時（UTC）",
+      "short": "注文の日時。UTC で保存されている。日本の暦日や月で数えるときは 9 時間足して JST にする。"
+    },
+    "amount": {
+      "name": "注文金額（税込み）",
+      "short": "注文の金額。消費税を含む（税込み）。JPY。"
+    },
+    "tax_amount": {
+      "name": "消費税額",
+      "short": "注文金額（amount）に含まれる消費税の額。JPY。"
+    },
+    "status": {
+      "name": "注文の状態",
+      "short": "completed（完了）、cancelled（キャンセル）、refunded（返金済み）。売上に入るのは completed だけ。"
+    },
+    "is_test": {
+      "name": "テスト注文",
+      "short": "true なら社内のテスト注文。売上や件数の集計から外す。"
+    }
+  }
+}

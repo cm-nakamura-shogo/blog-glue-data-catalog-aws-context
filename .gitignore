@@ -1,0 +1,9 @@
+.agent_context*
+.conn_*
+.kb_id
+.glossary_id
+.mcp.json
+CLAUDE.md
+.env*
+__pycache__/
+.DS_Store
